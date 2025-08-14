@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forgiveness Quest - Interactive Apology Experience</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <style>
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FF9AA2;
+            animation: confetti-fall 3s linear infinite;
+        }
+        
+        .confetti:nth-child(odd) {
+            background: #68D391;
+            animation-delay: -0.5s;
+        }
+        
+        .confetti:nth-child(3n) {
+            background: #FFDAC1;
+            animation-delay: -1s;
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .dog-character {
+            transition: all 0.5s ease-out;
+        }
+        
+        .dog-breathing {
+            animation: breathing 3s ease-in-out infinite;
+        }
+        
+        .dog-happy {
+            animation: happy-bounce 0.8s ease-in-out infinite;
+        }
+        
+        @keyframes breathing {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes happy-bounce {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.05); }
+        }
+        
+        .button-shrink {
+            animation: shrink-pulse 0.3s ease-out;
+        }
+        
+        @keyframes shrink-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        
+        .celebration-text {
+            animation: celebration-appear 1s ease-out;
+        }
+        
+        @keyframes celebration-appear {
+            0% { 
+                opacity: 0; 
+                transform: translateY(20px) scale(0.8); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateY(0px) scale(1); 
+            }
+        }
+        
+        .message-fade-in {
+            animation: message-fade 0.5s ease-out;
+        }
+        
+        @keyframes message-fade {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0px); }
+        }
+
+        .button-fade-out {
+            animation: fade-disappear 2s ease-out forwards;
+        }
+        
+        @keyframes fade-disappear {
+            0% { 
+                opacity: 1; 
+                transform: scale(1); 
+                visibility: visible; 
+            }
+            90% { 
+                opacity: 0.1; 
+                transform: scale(0.1); 
+                visibility: visible; 
+            }
+            100% { 
+                opacity: 0; 
+                transform: scale(0); 
+                visibility: hidden; 
+                display: none; 
+            }
+        }
+    </style>
+<script type="module" src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fforgivenes3297back.builtwithrocket.new&_be=https%3A%2F%2Fapplication.rocket.new&_v=0.1.6"></script>
+</head>
+<body class="min-h-screen bg-gradient-warm overflow-hidden">
+    <!-- Background Dog Character -->
+    <div class="fixed inset-0 flex items-center justify-center pointer-events-none z-0">
+        <div id="dogCharacter" class="dog-character dog-breathing opacity-20">
+            <svg width="300" height="300" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Dog Body -->
+                <ellipse cx="150" cy="200" rx="80" ry="60" fill="#D4A574"/>
+                
+                <!-- Dog Head -->
+                <circle cx="150" cy="120" r="70" fill="#E6B887"/>
+                
+                <!-- Dog Ears -->
+                <ellipse cx="110" cy="80" rx="25" ry="40" fill="#C49660" transform="rotate(-30 110 80)"/>
+                <ellipse cx="190" cy="80" rx="25" ry="40" fill="#C49660" transform="rotate(30 190 80)"/>
+                
+                <!-- Dog Eyes -->
+                <circle id="leftEye" cx="130" cy="110" r="8" fill="#2D3748"/>
+                <circle id="rightEye" cx="170" cy="110" r="8" fill="#2D3748"/>
+                <circle cx="132" cy="108" r="3" fill="#FFFFFF"/>
+                <circle cx="172" cy="108" r="3" fill="#FFFFFF"/>
+                
+                <!-- Dog Nose -->
+                <ellipse cx="150" cy="130" rx="6" ry="4" fill="#2D3748"/>
+                
+                <!-- Dog Mouth -->
+                <path id="dogMouth" d="M150 140 Q140 150 130 145 Q150 155 170 145 Q160 150 150 140" fill="none" stroke="#2D3748" stroke-width="2" stroke-linecap="round"/>
+                
+                <!-- Dog Tail -->
+                <path id="dogTail" d="M220 180 Q240 160 235 140 Q230 120 245 110" fill="none" stroke="#D4A574" stroke-width="15" stroke-linecap="round"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4">
+        <!-- Initial State -->
+        <div id="initialState" class="text-center max-w-2xl mx-auto">
+            <!-- Main Question -->
+            <h1 class="font-poppins text-4xl md:text-6xl font-semibold text-text-primary mb-8 leading-tight">
+                will you forgive me 慎?
+            </h1>
+            
+            <!-- Subtitle -->
+            <p class="font-inter text-lg md:text-xl text-text-secondary mb-12 max-w-lg mx-auto">
+                I know I messed up, and I'm sorry. I value our friendship and want to make things right.
+            </p>
+            
+            <!-- Progress Message -->
+            <div id="progressMessage" class="mb-8 h-16 flex items-center justify-center">
+                <p class="font-handwritten text-xl text-primary-600 opacity-0 transition-all duration-500" id="messageText"></p>
+            </div>
+            
+            <!-- Buttons Container -->
+            <div class="flex flex-col sm:flex-row gap-6 items-center justify-center">
+                <!-- Yes Button -->
+                <button id="yesButton" class="btn-primary bg-success hover:bg-success-600 text-white font-poppins font-medium rounded-xl transition-all duration-300 transform hover:scale-105 shadow-success" style="padding: 16px 32px; font-size: 18px; min-width: 120px;" onclick="handleYesClick()" aria-label="Yes, I forgive you">
+                    Yes! ❤️
+                </button>
+                
+                <!-- No Button -->
+                <button id="noButton" class="bg-gray-400 hover:bg-gray-500 text-white font-poppins font-medium rounded-xl transition-all duration-300 transform hover:scale-105 shadow-soft" style="padding: 16px 32px; font-size: 18px; min-width: 120px;" onclick="handleNoClick()" aria-label="No, I'm still upset">
+                    No 😔
+                </button>
+            </div>
+            
+            <!-- Click Counter (Hidden) -->
+            <div class="mt-8">
+                <p class="font-inter text-sm text-text-muted">
+                    <span id="clickCounter" class="opacity-0">Attempts: 0</span>
+                </p>
+            </div>
+        </div>
+        
+        <!-- Success State (Hidden Initially) -->
+        <div id="successState" class="text-center max-w-2xl mx-auto hidden">
+            <div class="celebration-text">
+                <h1 class="font-poppins text-5xl md:text-7xl font-bold text-success-600 mb-6">
+                    Thank You! 🎉
+                </h1>
+                
+                <p class="font-inter text-xl md:text-2xl text-text-primary mb-8">
+                    Thanks for giving me another chance! I appreciate you being such a good friend.
+                </p>
+                
+                <div class="bg-surface rounded-2xl p-8 shadow-organic mb-8">
+                    <p class="font-handwritten text-2xl text-primary-600 mb-4">
+                        "Good friends are like stars—you don't always see them, but you know they're always there."
+                    </p>
+                    <p class="font-inter text-text-secondary">
+                        Here's to keeping our friendship strong ✨
+                    </p>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="shareExperience()" class="btn-primary bg-primary hover:bg-primary-600 flex items-center gap-2 justify-center">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z"/>
+                        </svg>
+                        Share This Moment
+                    </button>
+                    
+                    <button onclick="resetExperience()" class="btn-secondary flex items-center gap-2 justify-center">
+                        <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
+                        </svg>
+                        Experience Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti Container -->
+    <div id="confettiContainer" class="fixed inset-0 pointer-events-none z-20"></div>
+
+    <script>
+        let noClickCount = 0;
+        let isGameComplete = false;
+        
+        const encouragementMessages = [
+            "I get it, you're still upset... 😔",
+            "I really am sorry about what happened... 😅",
+            "Can we talk about it? 🤔",
+            "i will miss playing with you... 😊",
+            "i promise it won't happen again... 👍",
+            "You're an awesome friend, you know that? ✨",
+            "pretty please... 😄",
+            "you can call me 臭 Rumaan... 🙏",
+            "Come on, you know I'm trying here... 😬",
+            "Pretty please? I will buy you lollipop... 🍭"
+        ];
+        
+        function handleNoClick() {
+            if (isGameComplete) return;
+            
+            noClickCount++;
+            
+            // Add shrink animation to No button
+            const noButton = document.getElementById('noButton');
+            noButton.classList.add('button-shrink');
+            setTimeout(() => noButton.classList.remove('button-shrink'), 300);
+            
+            // Update dog expression to be more hopeful
+            updateDogExpression();
+            
+            // Show encouragement message
+            showEncouragementMessage();
+            
+            // Modify button sizes and positions
+            modifyButtons();
+            
+            // Update click counter
+            updateClickCounter();
+            
+            // Make the No button harder to click
+            makeNoButtonHarder();
+        }
+        
+        function handleYesClick() {
+            if (isGameComplete) return;
+            
+            isGameComplete = true;
+            
+            // Hide initial state
+            document.getElementById('initialState').classList.add('hidden');
+            
+            // Show success state
+            document.getElementById('successState').classList.remove('hidden');
+            
+            // Make dog happy
+            const dogCharacter = document.getElementById('dogCharacter');
+            dogCharacter.classList.remove('dog-breathing');
+            dogCharacter.classList.add('dog-happy');
+            dogCharacter.style.opacity = '0.6';
+            
+            // Update dog to happy expression
+            updateDogToHappy();
+            
+            // Create confetti
+            createConfetti();
+            
+            // Play success sound (if available)
+            playSuccessSound();
+        }
+        
+        function showEncouragementMessage() {
+            const messageText = document.getElementById('messageText');
+            const messageIndex = Math.min(noClickCount - 1, encouragementMessages.length - 1);
+            
+            messageText.textContent = encouragementMessages[messageIndex];
+            messageText.style.opacity = '1';
+            messageText.classList.add('message-fade-in');
+            
+            setTimeout(() => {
+                messageText.classList.remove('message-fade-in');
+            }, 500);
+        }
+        
+        function modifyButtons() {
+            const yesButton = document.getElementById('yesButton');
+            const noButton = document.getElementById('noButton');
+            
+            // Grow Yes button
+            const yesScale = Math.min(1 + (noClickCount * 0.1), 1.8);
+            const yesPadding = Math.min(16 + (noClickCount * 2), 24);
+            const yesFontSize = Math.min(18 + (noClickCount * 1), 24);
+            
+            yesButton.style.transform = `scale(${yesScale})`;
+            yesButton.style.padding = `${yesPadding}px ${yesPadding * 2}px`;
+            yesButton.style.fontSize = `${yesFontSize}px`;
+            
+            // Shrink No button
+            const noScale = Math.max(1 - (noClickCount * 0.08), 0.4);
+            const noPadding = Math.max(16 - (noClickCount * 1), 8);
+            const noFontSize = Math.max(18 - (noClickCount * 0.8), 12);
+            
+            noButton.style.transform = `scale(${noScale})`;
+            noButton.style.padding = `${noPadding}px ${noPadding * 2}px`;
+            noButton.style.fontSize = `${noFontSize}px`;
+            
+            // Change No button opacity
+            noButton.style.opacity = Math.max(1 - (noClickCount * 0.1), 0.3);
+        }
+        
+        function makeNoButtonHarder() {
+            const noButton = document.getElementById('noButton');
+            
+            if (noClickCount > 5) {
+                // Make button move slightly
+                const randomX = (Math.random() - 0.5) * 20;
+                const randomY = (Math.random() - 0.5) * 20;
+                noButton.style.transform += ` translate(${randomX}px, ${randomY}px)`;
+            }
+            
+            if (noClickCount > 8) {
+                // Make button even smaller and harder to see
+                noButton.style.opacity = '0.2';
+                noButton.style.cursor = 'not-allowed';
+            }
+
+            // Completely disappear after 10 clicks
+            if (noClickCount >= 10) {
+                noButton.classList.add('button-fade-out');
+                noButton.disabled = true;
+                noButton.style.pointerEvents = 'none';
+                
+                // Remove the button from the DOM after animation
+                setTimeout(() => {
+                    noButton.style.display = 'none';
+                }, 2000);
+            }
+        }
+        
+        function updateClickCounter() {
+            const counter = document.getElementById('clickCounter');
+            counter.textContent = `Attempts: ${noClickCount}`;
+            
+            if (noClickCount > 3) {
+                counter.style.opacity = '1';
+            }
+        }
+        
+        function updateDogExpression() {
+            const leftEye = document.getElementById('leftEye');
+            const rightEye = document.getElementById('rightEye');
+            const dogMouth = document.getElementById('dogMouth');
+            const dogTail = document.getElementById('dogTail');
+            
+            // Make eyes more hopeful
+            if (noClickCount > 3) {
+                leftEye.setAttribute('ry', '10');
+                rightEye.setAttribute('ry', '10');
+            }
+            
+            // Wag tail more enthusiastically
+            if (noClickCount > 5) {
+                dogTail.style.animation = 'tail-wag 0.5s ease-in-out infinite';
+            }
+        }
+        
+        function updateDogToHappy() {
+            const leftEye = document.getElementById('leftEye');
+            const rightEye = document.getElementById('rightEye');
+            const dogMouth = document.getElementById('dogMouth');
+            
+            // Happy eyes (closed/squinting)
+            leftEye.setAttribute('ry', '3');
+            rightEye.setAttribute('ry', '3');
+            
+            // Happy smile
+            dogMouth.setAttribute('d', 'M130 145 Q150 160 170 145');
+        }
+        
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#FF9AA2', '#68D391', '#FFDAC1', '#FFB7B2', '#F6E05E'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                
+                container.appendChild(confetti);
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    if (confetti.parentNode) {
+                        confetti.parentNode.removeChild(confetti);
+                    }
+                }, 5000);
+            }
+        }
+        
+        function shareExperience() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Forgiveness Quest - A Sweet Apology',
+                    text: 'Check out this cool apology experience! 😊',
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: Copy to clipboard
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Link copied to clipboard! Share this with others 😊');
+                });
+            }
+        }
+        
+        function resetExperience() {
+            // Reset all variables
+            noClickCount = 0;
+            isGameComplete = false;
+            
+            // Reset UI
+            document.getElementById('initialState').classList.remove('hidden');
+            document.getElementById('successState').classList.add('hidden');
+            
+            // Reset buttons
+            const yesButton = document.getElementById('yesButton');
+            const noButton = document.getElementById('noButton');
+            
+            yesButton.style.transform = 'scale(1)';
+            yesButton.style.padding = '16px 32px';
+            yesButton.style.fontSize = '18px';
+            
+            noButton.style.transform = 'scale(1)';
+            noButton.style.padding = '16px 32px';
+            noButton.style.fontSize = '18px';
+            noButton.style.opacity = '1';
+            noButton.style.cursor = 'pointer';
+            noButton.style.display = '';
+            noButton.style.pointerEvents = '';
+            noButton.disabled = false;
+            noButton.classList.remove('button-fade-out');
+            
+            // Reset message
+            const messageText = document.getElementById('messageText');
+            messageText.style.opacity = '0';
+            messageText.textContent = '';
+            
+            // Reset counter
+            const counter = document.getElementById('clickCounter');
+            counter.style.opacity = '0';
+            counter.textContent = 'Attempts: 0';
+            
+            // Reset dog
+            const dogCharacter = document.getElementById('dogCharacter');
+            dogCharacter.classList.remove('dog-happy');
+            dogCharacter.classList.add('dog-breathing');
+            dogCharacter.style.opacity = '0.2';
+            
+            // Reset dog features
+            document.getElementById('leftEye').setAttribute('ry', '8');
+            document.getElementById('rightEye').setAttribute('ry', '8');
+            document.getElementById('dogMouth').setAttribute('d', 'M150 140 Q140 150 130 145 Q150 155 170 145 Q160 150 150 140');
+        }
+        
+        function playSuccessSound() {
+            // Create a simple success sound using Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                // Audio not supported, continue silently
+            }
+        }
+        
+        // Add CSS animation for tail wagging
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes tail-wag {
+                0%, 100% { transform: rotate(0deg); }
+                25% { transform: rotate(10deg); }
+                75% { transform: rotate(-10deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Add keyboard accessibility
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                if (event.target.id === 'yesButton') {
+                    handleYesClick();
+                } else if (event.target.id === 'noButton') {
+                    handleNoClick();
+                }
+            }
+        });
+        
+        // Add touch feedback for mobile
+        document.getElementById('yesButton').addEventListener('touchstart', function() {
+            this.style.transform += ' scale(0.95)';
+        });
+        
+        document.getElementById('yesButton').addEventListener('touchend', function() {
+            this.style.transform = this.style.transform.replace(' scale(0.95)', '');
+        });
+        
+        document.getElementById('noButton').addEventListener('touchstart', function() {
+            this.style.transform += ' scale(0.95)';
+        });
+        
+        document.getElementById('noButton').addEventListener('touchend', function() {
+            this.style.transform = this.style.transform.replace(' scale(0.95)', '');
+        });
+</script>
+<script id="dhws-dataInjector" src="../public/dhws-data-injector.js"></script>
+</body>
+</html>
